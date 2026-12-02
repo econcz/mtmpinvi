@@ -130,8 +130,8 @@ function result = tmpinvi(varargin)
 %     'sweep_limit' : integer, default = 100
 %       Maximum number of block sweeps in the reduced model (ignored in the
 %       full model). The sweeps stop when the largest change of a cell
-%       between two sweeps is below tolerance * max(1, max |x|); if this is
-%       not reached within sweep_limit sweeps, a warning is issued and the
+%       between two sweeps is below tolerance * max |x| (tolerance for a
+%       zero table); if this is not reached within sweep_limit sweeps, a warning is issued and the
 %       last table is returned. The number of sweeps performed is
 %       result.sweeps.
 %
