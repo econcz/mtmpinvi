@@ -1,0 +1,24 @@
+# Changelog
+
+All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+
+## [1.0.0] – 2026-12-06
+
+The amended first release follows rtmpinvi 3.1.0 and pytmpinvi 5.1.0. The full backend is mtmpinv 1.0.0 (every α with Optimization Toolbox); mtmpinvl2 1.0.0 (α = 1) requires no toolboxes and supports GNU Octave 11.3. The preparation of version 1.0.0 — code, tests and documentation — was assisted by Claude (Anthropic), an AI assistant.
+
+### Added
+
+- `tmpinvi`: prior cell values (`ival`, `NaN` for missing cells), static and callable bounds (`ibounds`), pre- and post-estimation hooks and completed data (`update`). Either `'l2', true` or an explicit numeric `'alpha', 1` selects `tmpinvl2`.
+- `converged` and `check` from the last sweep of a reduced fit. Full models and older backends without these diagnostics return `[]`. `check.change` measures settling; `check.residual` measures agreement with the totals and known cells and becomes `NaN` after a replacement.
+- Tests cover both backends, stored observations, mirrored replacements, hook validation and order, grouped dimensions, CLSP pass-through and mixed-scale stopping.
+
+### Changed
+
+- Reduced tables use the backend's cellwise stopping tolerances, rounding floor and contraction adjustment. A settled fit can warn about a total or known value despite agreement of the grand totals. An inconsistent pair of grand totals is reported in the check without that warning.
+- The trade panel uses the design pseudoinverse for upper confidence limits of fitted means. It reports `x` and `data` separately, compares the fitted tables of both passes cell by cell and reports R² over all cells, initially missing cells and initially missing off-diagonal cells.
+
+### Fixed
+
+- A matrix returned by `preestimation` with the shape of `ival` is validated before it reaches `ibounds`. Hook arity is checked where MATLAB supplies it and errors inside hooks keep their identifiers.
+- `ival` accepts logical as well as real numeric matrices and checks the lengths of both totals and positive whole grouping factors. A logical `alpha` no longer routes the call to the Ridge backend.
