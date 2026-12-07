@@ -1,0 +1,40 @@
+{
+    "name": "mtmpinvi",
+    "version": "1.1.1",
+    "id": "8c4a89fd-92be-48cc-ab0c-3bf4b5a87134",
+    "formerNames": [],
+    "displayName": "mtmpinvi: Interactive Tabular Matrix Problems via Pseudoinverse Estimation (TMPinvi)",
+    "summary": "Interactive Tabular Matrix Problems via Pseudoinverse Estimation (TMPinvi)",
+    "description": "Interactive Tabular Matrix Problems via Pseudoinverse Estimation (TMPinvi) in MATLAB, with mtmpinv and mtmpinvl2 as backends: the implementation of rtmpinvi 3.1.0 and pytmpinvi 5.1.0. The default backend tmpinv needs the Optimization Toolbox at alpha < 1; 'l2', true does not. Written for MATLAB R2016b or later; tested on R2025b, R2026b and GNU Octave 11.3. Documentation: README.md and https://github.com/econcz/mtmpinvi.",
+    "provider": {
+        "name": "Ilya Bolotov",
+        "organization": "",
+        "email": "",
+        "url": "https://github.com/econcz"
+    },
+    "folders": [],
+    "dependencies": [
+        {
+            "name": "mclsp",
+            "compatibleVersions": ">=1.1.1",
+            "id": "a9fb73fe-0fd7-4427-b23e-3bf251188068"
+        },
+        {
+            "name": "mclspl2",
+            "compatibleVersions": ">=1.1.1",
+            "id": "58694ce2-4f46-4d50-84a1-9a6b678a34d3"
+        },
+        {
+            "name": "mtmpinv",
+            "compatibleVersions": ">=1.1.1",
+            "id": "d06f10ad-fb6f-4b9b-893f-f6ad11b0215f"
+        },
+        {
+            "name": "mtmpinvl2",
+            "compatibleVersions": ">=1.1.1",
+            "id": "022acc77-25ff-42e0-bc96-a2f4335cd2ac"
+        }
+    ],
+    "releaseCompatibility": ">=R2016b",
+    "schemaVersion": "1.1.0"
+}

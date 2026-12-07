@@ -1,5 +1,7 @@
 # mtmpinvi — Interactive Tabular Matrix Problems via Pseudoinverse Estimation for MATLAB
 
+[![View mtmpinvi on File Exchange](https://www.mathworks.com/matlabcentral/images/matlab-file-exchange.svg)](https://www.mathworks.com/matlabcentral/fileexchange/185407-mtmpinvi)
+
 **Interactive Tabular Matrix Problems via Pseudoinverse Estimation (TMPinvi)** provides an interactive wrapper for the `tmpinv` function of the [mtmpinv](https://github.com/econcz/mtmpinv "Tabular Matrix Problems via Pseudoinverse Estimation") package (every α, Optimization Toolbox) or, with `'l2'` (or `'alpha'` 1), of `tmpinvl2` of [mtmpinvl2](https://github.com/econcz/mtmpinvl2) (α = 1, no toolboxes), like Stata's `tmpinvi`, with options extending its functionality to pre- and post-estimation processing and streamlined incorporation of prior cell information.
 
 Tabular Matrix Problems via Pseudoinverse Estimation (TMPinv) is a two-step estimation method that reformulates structured table-based systems — such as allocation problems, transaction matrices and input–output tables — as structured least-squares problems.
@@ -8,7 +10,7 @@ Based on the [Convex Least Squares Programming (CLSP)](https://github.com/econcz
 
 Bounds on the cells (e.g. non-negativity, upper limits or fixed cells) are enforced exactly by CLSP; the totals and the known cell values are fitted in least squares (see [How TMPinvi Works](#how-tmpinvi-works) and [Limitations](#limitations)). All calculations use double precision.
 
-The method is described in Bolotov (2025), see [Bibliography](#bibliography). Version 1.1.0 follows [rtmpinvi 3.1.0](https://cran.r-project.org/package=rtmpinvi) and [pytmpinvi 5.1.0](https://github.com/econcz/pytmpinvi). Its MATLAB table and CLSP backends implement the corresponding rtmpinv/rclsp 3.1.0 and pytmpinv/pyclsp 5.1.0 updates. The L2 path also runs in GNU Octave 11.3. See [MATLAB-specific differences](#matlab-specific-differences) and [CHANGELOG.md](CHANGELOG.md).
+The method is described in Bolotov (2025), see [Bibliography](#bibliography). Version 1.1.1 follows [rtmpinvi 3.1.0](https://cran.r-project.org/package=rtmpinvi) and [pytmpinvi 5.1.0](https://github.com/econcz/pytmpinvi). Its MATLAB table and CLSP backends implement the corresponding rtmpinv/rclsp 3.1.0 and pytmpinv/pyclsp 5.1.0 updates. The L2 path also runs in GNU Octave 11.3. See [MATLAB-specific differences](#matlab-specific-differences) and [CHANGELOG.md](CHANGELOG.md).
 
 ## Contents
 
@@ -25,11 +27,15 @@ The method is described in Bolotov (2025), see [Bibliography](#bibliography). Ve
 - [Warnings and Troubleshooting](#warnings-and-troubleshooting)
 - [Limitations](#limitations)
 - [MATLAB-Specific Differences](#matlab-specific-differences)
-- [What's New in 1.1.0](#whats-new-in-110)
+- [What's New in 1.1.1](#whats-new-in-111)
 - [Citing](#citing)
 - [Acknowledgments](#acknowledgments) · [Bibliography](#bibliography) · [License](#license)
 
 ## Installation
+
+In MATLAB, install mtmpinvi from [File Exchange](https://www.mathworks.com/matlabcentral/fileexchange/185407-mtmpinvi) (Add-Ons › Get Add-Ons) or by opening `mtmpinvi.mltbx` from the [latest release](https://github.com/econcz/mtmpinvi/releases/latest); either way, mclsp, mclspl2, mtmpinv and mtmpinvl2 are installed as well. The conda channel ilyabolotov has the package `matlab-mtmpinvi` (`conda install -c ilyabolotov matlab-mtmpinvi`), with its dependencies.
+
+To use a copy of the source instead, add the folders to the path:
 
 ```matlab
 addpath('path/to/mclsp')        % full backend (Optimization Toolbox)
@@ -107,7 +113,7 @@ To impose a known value exactly, fix the cell through its bounds, low = high, e.
 
 `preestimation(ival)` is called once before the estimation; `postestimation(model)` is called after it with the fitted CLSP model (`result.model`), or `postestimation(model{i}, i)` for each block `i` of a reduced model (the block fits of the last sweep). The return value of `postestimation` is ignored, and that of `preestimation` too, unless it is a matrix with the dimensions of `ival` (see [The Order of Operations](#the-order-of-operations)).
 
-The model struct holds the outcome of the fit (mclsp 1.1.0 or mclspl2 1.1.0), e.g. `model.status` (`step1`, `final`, `solver`, …), `model.rho` (the smallest residual attainable under the bounds), `model.residual`, `model.fixed` (the final working set of Step 1, not the set of cells at a bound), `model.zhat0`, `model.rank` and the goodness-of-fit statistics, so that a postestimation hook can log or check every fit (Example 4).
+The model struct holds the outcome of the fit (mclsp 1.1.1 or mclspl2 1.1.1), e.g. `model.status` (`step1`, `final`, `solver`, …), `model.rho` (the smallest residual attainable under the bounds), `model.residual`, `model.fixed` (the final working set of Step 1, not the set of cells at a bound), `model.zhat0`, `model.rank` and the goodness-of-fit statistics, so that a postestimation hook can log or check every fit (Example 4).
 
 Since anonymous functions cannot assign variables, results are collected in a handle object (e.g. a `containers.Map`) by a local function. `model.x` is the CLSP estimate before the symmetrization and the replacement of the backend.
 
@@ -123,7 +129,7 @@ The replaced cells are reported in the logical matrix `result.replaced` (copied 
 
 ## Examples
 
-Each example below is self-contained; the output shown was produced by running it with mtmpinvi 1.1.0, mtmpinv 1.1.0 and mclsp 1.1.0 (and, for `'alpha', 1`, mtmpinvl2 1.1.0 and mclspl2 1.1.0; MATLAB R2026b with the Optimization Toolbox, macOS arm64; the last digits of solver-dependent values may differ across platforms and solver versions). The random tables are drawn with MATLAB's `rng` and differ from those of the pytmpinvi, rtmpinvi and TMPinvi.jl examples. Local functions at the end of a script require MATLAB R2016b or later. In GNU Octave, replace `round(x, n)` in Examples 2, 3 and 5, which has no digits argument there, by `round(x * 10^n) / 10^n`; Octave's random numbers give other data.
+Each example below is self-contained; the output shown was produced by running it with mtmpinvi 1.1.1, mtmpinv 1.1.1 and mclsp 1.1.1 (and, for `'alpha', 1`, mtmpinvl2 1.1.1 and mclspl2 1.1.1; MATLAB R2026b with the Optimization Toolbox, macOS arm64; the last digits of solver-dependent values may differ across platforms and solver versions). The random tables are drawn with MATLAB's `rng` and differ from those of the pytmpinvi, rtmpinvi and TMPinvi.jl examples. Local functions at the end of a script require MATLAB R2016b or later. In GNU Octave, replace `round(x, n)` in Examples 2, 3 and 5, which has no digits argument there, by `round(x * 10^n) / 10^n`; Octave's random numbers give other data.
 
 ### 1. Quick Example: Completing a Panel of Trade Matrices
 
@@ -894,7 +900,7 @@ TMPinvi inherits the limitations of mtmpinv and mclsp (or mtmpinvl2 and mclspl2)
 
 ## MATLAB-Specific Differences
 
-mtmpinvi 1.1.0 follows rtmpinvi 3.1.0 and pytmpinvi 5.1.0. The differences are those of [mtmpinv](https://github.com/econcz/mtmpinv#matlab-specific-differences) (or [mtmpinvl2](https://github.com/econcz/mtmpinvl2#matlab-specific-differences)) and the following:
+mtmpinvi 1.1.1 follows rtmpinvi 3.1.0 and pytmpinvi 5.1.0. The differences are those of [mtmpinv](https://github.com/econcz/mtmpinv#matlab-specific-differences) (or [mtmpinvl2](https://github.com/econcz/mtmpinvl2#matlab-specific-differences)) and the following:
 
 - **Backends.** `'l2'` (or `'alpha'` 1) selects the toolbox-free backend `tmpinvl2`, which replaces the separate L2 command of Stata (`tmpinvi ..., l2`); the other values of `'alpha'` use `tmpinv` (Optimization Toolbox).
 - **Hooks.** MATLAB arrays are values: as in rtmpinvi, a matrix with the dimensions of `ival` returned by `preestimation` replaces `ival`, and dynamic bounds are computed by a function handle `ibounds(ival)` (or stored by `preestimation` in a handle object, Example 3); anonymous functions cannot assign variables, so hooks that collect results use a local function and a handle object such as a `containers.Map` (Examples 1, 4 and 6).
@@ -911,7 +917,9 @@ On 28 additional full-model table inputs fitted at both α = 0 and α = 0.5, all
 addpath('path/to/mtmpinvi/tests'); test_mtmpinvi
 ```
 
-## What's New in 1.1.0
+## What's New in 1.1.1
+
+Version 1.1.1 adds the MATLAB package definition `resources/mpackage.json` (version, identifier, release compatibility and dependencies) for MATLAB Central File Exchange and the MATLAB Package Manager (`mpminstall`), a File Exchange badge and the installation from File Exchange, the GitHub release, conda; the code and the results are unchanged. The notes of versions 1.1.0 and 1.0.0 follow.
 
 Version 1.1.0 republishes version 1.0.0 (2026-12-06) under a new number for MATLAB Central File Exchange, which does not accept a version twice; the code and the results are unchanged, and the version references in the documentation are updated. It runs on mtmpinv 1.1.0 and mtmpinvl2 1.1.0 (with mclsp 1.1.0 and mclspl2 1.1.0). The notes of version 1.0.0 follow.
 
@@ -930,7 +938,7 @@ Bolotov, I. (2025). CLSP: Linear Algebra Foundations of a Modular Two-Step Conve
 
 and the version of the package you used:
 
-mtmpinvi, version 1.1.0: Interactive Tabular Matrix Problems via Pseudoinverse Estimation [MATLAB package]. [https://github.com/econcz/mtmpinvi](https://github.com/econcz/mtmpinvi)
+mtmpinvi, version 1.1.1: Interactive Tabular Matrix Problems via Pseudoinverse Estimation [MATLAB package]. [https://github.com/econcz/mtmpinvi](https://github.com/econcz/mtmpinvi)
 
 ```bibtex
 @article{bolotov2025clsp,
@@ -948,7 +956,7 @@ mtmpinvi, version 1.1.0: Interactive Tabular Matrix Problems via Pseudoinverse E
 @manual{mtmpinvi,
   title   = {{mtmpinvi}: Interactive Tabular Matrix Problems via Pseudoinverse
              Estimation},
-  note    = {MATLAB package version 1.1.0},
+  note    = {MATLAB package version 1.1.1},
   url     = {https://github.com/econcz/mtmpinvi}
 }
 ```
