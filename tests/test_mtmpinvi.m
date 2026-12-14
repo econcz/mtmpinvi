@@ -1,13 +1,21 @@
 function test_mtmpinvi()
 %TEST_MTMPINVI Tests of mtmpinvi (MATLAB and GNU Octave): prior cells and
-%   update, dynamic bounds, reduced diagnostics, the hooks, both
-%   backends and the input errors. Requires mclsp, mtmpinv, mclspl2 and
-%   mtmpinvl2 (sibling folders are added).
+%   update, dynamic bounds, reduced diagnostics, the hooks, backend
+%   selection and input errors. In Octave, pkg load mtmpinvi suffices.
 here = fileparts(fileparts(mfilename('fullpath')));
 root = fileparts(here);
-addpath(here); addpath(fullfile(root, 'mclsp'));
-addpath(fullfile(root, 'mtmpinv'));
-addpath(fullfile(root, 'mclspl2')); addpath(fullfile(root, 'mtmpinvl2'));
+addpath(here);
+deps = {'mclspl2', 'mtmpinvl2'};
+if ~exist('OCTAVE_VERSION', 'builtin')
+    deps = [deps, {'mclsp', 'mtmpinv'}];
+end
+for k = 1:numel(deps)
+    folder = fullfile(root, deps{k});
+    if exist(folder, 'dir'), addpath(folder); end
+end
+only_l2 = exist('tmpinv', 'file') ~= 2;
+backends = [false true];
+if only_l2, backends = true; end
 old = warning; restore = onCleanup(@() warning(old)); %#ok<NASGU>
 warning('off', 'mclsp:warn'); warning('off', 'mtmpinv:warn');
 warning('off', 'mclspl2:warn'); warning('off', 'mtmpinvl2:warn');
@@ -47,15 +55,21 @@ idx = tmpinvi('b_row', [4 5 6 5], 'b_col', [5 5 5 5], 'ibounds', [0 Inf], ...
               'postestimation', @(m, i) assert(i >= 1 && i <= 4));
 check(~idx.full && numel(idx.model) == 4, ...
       'postestimation in the reduced model');
-% both backends: tmpinv (default) and tmpinvl2 ('l2' or 'alpha' 1)
+% Default fit, explicit L2 and explicit alpha = 1.
 l2 = tmpinvi('ival', ival, 'b_row', [6 5 6], 'b_col', [3 6 8], ...
              'ibounds', [0 Inf], 'l2', true);
 check(max(abs(l2.x(:) - r.x(:))) < 1e-9 && ...
-      ~isfield(l2.model, 'solver_args') && isfield(r.model, 'solver_args'), ...
+      ~isfield(l2.model, 'solver_args') && isfield(r.model, 'solver_args') == ~only_l2, ...
       'l2 backend');
 a1 = tmpinvi('ival', ival, 'b_row', [6 5 6], 'b_col', [3 6 8], ...
              'ibounds', [0 Inf], 'alpha', 1);
 check(isequaln(a1.model, l2.model), 'alpha 1 selects l2');
+if only_l2
+    pair = {'b_row', [2 2], 'b_col', [2 2]};
+    check(isequaln(r.model, l2.model), 'default Ridge with only L2 installed');
+    check(throws(@() tmpinvi(pair{:}, 'alpha', 0.5)), 'no silent Ridge substitution');
+    check(throws(@() tmpinvi(pair{:}, 'l2', false)), 'missing full backend');
+end
 check(throws(@() tmpinvi('b_row', [6 5 6], 'b_col', [3 6 8], 'l2', true, ...
                          'alpha', 0.5)), 'l2 with alpha 0.5');
 check(throws(@() tmpinvi('ival', [1 Inf; 1 1], 'b_row', [1 2], ...
@@ -76,7 +90,7 @@ bv = reshape(iv.', [], 1); kv = isfinite(bv);
 B9 = [zeros(9, 1) Inf(9, 1)]; B9(kv, :) = [bv(kv) bv(kv)];
 ibf = @(v) B9;
 X9 = [7/6 2 17/6; 1 11/6 13/6; 5/6 13/6 3];
-for l2 = [false true]
+for l2 = backends
     r = tmpinvi('ival', iv, 'b_row', [6 5 6], 'b_col', [3 6 8], ...
                 'ibounds', ibf, 'l2', l2);
     check(max(abs(r.x(:) - X9(:))) < 1e-9, ...
@@ -85,7 +99,7 @@ end
 % M7: a genuine small singular value of the free set (both backends)
 M7 = zeros(1, 9); M7(1) = 2^-27; M7(9) = 1;
 B7 = zeros(9, 2); B7([1 2 4 5], :) = repmat([-Inf Inf], 4, 1);
-for l2 = [false true]
+for l2 = backends
     r = tmpinvi('b_row', [1 0 0], 'b_col', [1 0 0], 'M', M7, 'b_val', 1, ...
                 'bounds', B7, 'l2', l2);
     check(r.model.residual < 1e-5, ...
@@ -124,7 +138,7 @@ tmpinvi(base{:}, 'l2', true, 'preestimation', @(v) record(v, 7), ...
 check(isequal(calls, [7 8]), 'anonymous zero-output hook runs exactly once');
 check(throws(@() tmpinvi(base{:}, 'l2', true, 'alpha', true)), ...
       'a logical alpha must not silently select ridge');
-for l2 = [false true]
+for l2 = backends
     % A row or column of totals counts entries, not the first dimension.
     for transpose_row = [false true]
         br = [2 4];

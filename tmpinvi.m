@@ -79,13 +79,14 @@ function result = tmpinvi(varargin)
 %       the fitted table result.x. Cells set to 'replace_value' in result.x
 %       are carried into result.data only where ival is missing.
 %
-%     'l2' : logical, default = false
+%     'l2' : logical, default = true in Octave without tmpinv, false otherwise
 %       If true, the toolbox-free backend tmpinvl2 (Step 2 at alpha = 1,
 %       mtmpinvl2 and mclspl2) is used; 'alpha' 1 selects it as well, and
 %       the other values of 'alpha' (and 'solver') use tmpinv (Optimization
 %       Toolbox). An 'alpha' other than 1 with 'l2' is an error, and
 %       'alpha' and 'solver' are not passed to tmpinvl2. The backend must
-%       be on the path.
+%       be on the path. The Octave package needs only mtmpinvl2 and its
+%       dependency mclspl2; it supports alpha = 1 (Ridge).
 %
 %   TMPinv Options:
 %
@@ -367,8 +368,10 @@ function result = tmpinvi(varargin)
 %
 %   See also TMPINV, TMPINVL2, CLSP, CLSPL2.
 own = {'ival', 'ibounds', 'preestimation', 'postestimation', 'update', 'l2'};
+% With just the Octave packages installed, Ridge uses the L2 backend.
+octave_l2 = exist('OCTAVE_VERSION', 'builtin') == 5 && exist('tmpinv', 'file') ~= 2;
 o = struct('ival', [], 'ibounds', [], 'preestimation', [], ...
-           'postestimation', [], 'update', false, 'l2', false);
+           'postestimation', [], 'update', false, 'l2', octave_l2);
 pass = {};
 if mod(numel(varargin), 2) ~= 0
     error('mtmpinvi:input', 'tmpinvi: options must be name-value pairs.');
@@ -398,6 +401,10 @@ end
 % else tmpinv (Optimization Toolbox)
 alpha = get_(pass, 'alpha');
 ridge = isnumeric(alpha) && isreal(alpha) && isscalar(alpha) && alpha == 1;
+if octave_l2 && ~ridge && (~isempty(alpha) || ~o.l2)
+    error('mtmpinvi:input', ['The Octave package uses tmpinvl2 and supports ' ...
+          'only alpha = 1 (Ridge). Omit l2 or set it to true.']);
+end
 if logical(o.l2) && ~isempty(alpha) && ~ridge
     error('mtmpinvi:input', ['tmpinvl2 solves Step 2 at alpha = 1; set ' ...
           'l2 to false for other values of alpha.']);

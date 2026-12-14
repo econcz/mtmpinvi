@@ -10,7 +10,7 @@ Based on the [Convex Least Squares Programming (CLSP)](https://github.com/econcz
 
 Bounds on the cells (e.g. non-negativity, upper limits or fixed cells) are enforced exactly by CLSP; the totals and the known cell values are fitted in least squares (see [How TMPinvi Works](#how-tmpinvi-works) and [Limitations](#limitations)). All calculations use double precision.
 
-The method is described in Bolotov (2025), see [Bibliography](#bibliography). Version 1.1.2 follows [rtmpinvi 3.1.0](https://cran.r-project.org/package=rtmpinvi) and [pytmpinvi 5.1.0](https://github.com/econcz/pytmpinvi). Its MATLAB table and CLSP backends implement the corresponding rtmpinv/rclsp 3.1.0 and pytmpinv/pyclsp 5.1.0 updates. The L2 path also runs in GNU Octave 11.3. See [MATLAB-specific differences](#matlab-specific-differences) and [CHANGELOG.md](CHANGELOG.md).
+The method is described in Bolotov (2025), see [Bibliography](#bibliography). Version 1.1.3 follows [rtmpinvi 3.1.0](https://cran.r-project.org/package=rtmpinvi) and [pytmpinvi 5.1.0](https://github.com/econcz/pytmpinvi). Its MATLAB table and CLSP backends implement the corresponding rtmpinv/rclsp 3.1.0 and pytmpinv/pyclsp 5.1.0 updates. The GNU Octave package uses the L2 backend. See [MATLAB-specific differences](#matlab-specific-differences) and [CHANGELOG.md](CHANGELOG.md).
 
 ## Contents
 
@@ -27,11 +27,24 @@ The method is described in Bolotov (2025), see [Bibliography](#bibliography). Ve
 - [Warnings and Troubleshooting](#warnings-and-troubleshooting)
 - [Limitations](#limitations)
 - [MATLAB-Specific Differences](#matlab-specific-differences)
-- [What's New in 1.1.2](#whats-new-in-112)
+- [What's New in 1.1.3](#whats-new-in-113)
 - [Citing](#citing)
 - [Acknowledgments](#acknowledgments) · [Bibliography](#bibliography) · [License](#license)
 
 ## Installation
+
+In **GNU Octave 11** or later, install the two L2 packages and then mtmpinvi. Run `pkg load mtmpinvi` in each new session; it also loads the dependencies.
+
+```octave
+pkg install "https://github.com/econcz/mclspl2/releases/download/v1.1.2/mclspl2-1.1.2.tar.gz"
+pkg install "https://github.com/econcz/mtmpinvl2/releases/download/v1.1.2/mtmpinvl2-1.1.2.tar.gz"
+pkg install "https://github.com/econcz/mtmpinvi/releases/download/v1.1.3/mtmpinvi-1.1.3.tar.gz"
+pkg load mtmpinvi
+result = tmpinvi('b_row', [2 2], 'b_col', [2 2]);
+disp(result.x)  % a 2-by-2 matrix of ones
+```
+
+The Octave package solves Ridge problems (α = 1). Omit `'alpha'` or specify `'alpha', 1`. An explicit request for another α gives an error.
 
 In MATLAB, install mtmpinvi from [File Exchange](https://www.mathworks.com/matlabcentral/fileexchange/185407-mtmpinvi) (Add-Ons › Get Add-Ons) or by opening `mtmpinvi.mltbx` from the [latest release](https://github.com/econcz/mtmpinvi/releases/latest); either way, mclsp, mclspl2, mtmpinv and mtmpinvl2 are installed as well. The conda channel ilyabolotov has the package `matlab-mtmpinvi` (`conda install -c ilyabolotov matlab-mtmpinvi`), with its dependencies.
 
@@ -736,7 +749,7 @@ A function executed after model estimation. For a full model, it is called as `p
 `'update'` : *logical*, default = `false`<br>
 If `true` and `ival` is supplied, missing entries (`NaN`) in `ival` are replaced by the corresponding fitted values from `result.x`. The updated matrix is returned in `result.data`. If `false`, `data` contains the fitted solution matrix `result.x`. Cells set to `'replace_value'` in `result.x` are carried into `result.data` only where `ival` is missing.
 
-`'l2'` : *logical*, default = `false`<br>
+`'l2'` : *logical*, default = `true` in Octave without `tmpinv`, `false` otherwise<br>
 If `true`, the toolbox-free backend `tmpinvl2` (Step 2 at α = 1, mtmpinvl2 and mclspl2) is used; `'alpha'` 1 selects it as well, the other values of `'alpha'` (and `'solver'`) use `tmpinv` (Optimization Toolbox). An `'alpha'` other than 1 with `'l2'` is an error, and `'alpha'` and `'solver'` are not passed to `tmpinvl2`. The backend must be on the path.
 
 ### TMPinv Options
@@ -862,6 +875,7 @@ Invalid inputs of `tmpinvi` raise an error with the identifier `mtmpinvi:input` 
 | *mtmpinvi:input*: preestimation must be a function handle. / preestimation must accept one argument (ival). / postestimation must accept two arguments (model, i) in the reduced model. | Pass a handle that accepts the documented arguments. A function-valued `ibounds` receives `ival` after preprocessing. Errors inside callbacks retain their original identifiers. |
 | *mtmpinvi:input*: update must be true or false. / l2 must be true or false. | Set these scalar flags to `true`, `false`, 1 or 0. |
 | *mtmpinvi:input*: tmpinvl2 solves Step 2 at alpha = 1; set l2 to false for other values of alpha. | `'l2'` together with an `'alpha'` other than 1. |
+| *mtmpinvi:input*: The Octave package uses tmpinvl2 and supports only alpha = 1 (Ridge). | Omit `'l2'` and `'alpha'` for Ridge. Other values of α require the full MATLAB backend. |
 | *mtmpinvi:input*: tmpinv is not on the path; add mtmpinv (and mclsp). / tmpinvl2 is not on the path; add mtmpinvl2 (and mclspl2). | The selected backend is not on the MATLAB path (see [Installation](#installation)). |
 | *mtmpinvi:input*: tmpinvi: options must be name-value pairs. | Malformed name-value arguments. |
 | *mtmpinvi:input* or a table input error: i must be a positive whole number. / j must be a positive whole number. | `'i'` or `'j'` is fractional (e.g. 1.9), ≤ 0, `NaN`, infinite or non-numeric. The wrapper checks groups when `ival` and both totals are supplied. |
@@ -900,14 +914,14 @@ TMPinvi inherits the limitations of mtmpinv and mclsp (or mtmpinvl2 and mclspl2)
 
 ## MATLAB-Specific Differences
 
-mtmpinvi 1.1.2 follows rtmpinvi 3.1.0 and pytmpinvi 5.1.0. The differences are those of [mtmpinv](https://github.com/econcz/mtmpinv#matlab-specific-differences) (or [mtmpinvl2](https://github.com/econcz/mtmpinvl2#matlab-specific-differences)) and the following:
+mtmpinvi 1.1.3 follows rtmpinvi 3.1.0 and pytmpinvi 5.1.0. The differences are those of [mtmpinv](https://github.com/econcz/mtmpinv#matlab-specific-differences) (or [mtmpinvl2](https://github.com/econcz/mtmpinvl2#matlab-specific-differences)) and the following:
 
 - **Backends.** `'l2'` (or `'alpha'` 1) selects the toolbox-free backend `tmpinvl2`, which replaces the separate L2 command of Stata (`tmpinvi ..., l2`); the other values of `'alpha'` use `tmpinv` (Optimization Toolbox).
 - **Hooks.** MATLAB arrays are values: as in rtmpinvi, a matrix with the dimensions of `ival` returned by `preestimation` replaces `ival`, and dynamic bounds are computed by a function handle `ibounds(ival)` (or stored by `preestimation` in a handle object, Example 3); anonymous functions cannot assign variables, so hooks that collect results use a local function and a handle object such as a `containers.Map` (Examples 1, 4 and 6).
 - **Indexing.** The block index passed to `postestimation` is 1-based (as in rtmpinvi); `result.model` is a cell array in the reduced model, and there is no `summary` method of the result.
 - **Errors.** Errors have the identifier `mtmpinvi:input` (pytmpinvi: `TMPinviInputError`, rtmpinvi: `tmpinviError`), `mtmpinv:input`/`mtmpinvl2:input` or `mclsp:input`/`mclspl2:input`, with the messages of pytmpinvi.
 
-All 45 checks in `tests/test_mtmpinvi.m` passed on MATLAB R2026b with Optimization Toolbox, toolbox-free R2025b and GNU Octave 11.3. They exercise prior information, overrides, validation of hook results, callback order, mixed-scale settling, replacement and both routing options. The tests find the four backend packages as sibling folders.
+`tests/test_mtmpinvi.m` checks prior information, overrides, validation of hook results, callback order, mixed-scale settling, replacement and backend selection. It runs 36 checks with only the L2 packages in GNU Octave 11.3 and 45 with both backends. In MATLAB the tests look for all four dependencies in sibling folders.
 
 **Same-input comparisons.** On 114 inputs shared with rtmpinvi 3.1.0 and pytmpinvi 5.1.0, both MATLAB releases agreed on the replacement masks, convergence and check decisions, all sweep counts and the order of postestimation calls. With the full backend, the largest difference from R in `x` or `data` divided by the largest absolute input total was below 2.4·10⁻¹³. On the 111 Ridge inputs, the L2 backend gave the same decisions and a maximum scaled difference below 2.4·10⁻¹³ on MATLAB and 6.8·10⁻¹⁴ on Octave. The 114 inputs include 33 reduced models and both passes of the R trade panel.
 
@@ -917,7 +931,9 @@ On 28 additional full-model table inputs fitted at both α = 0 and α = 0.5, all
 addpath('path/to/mtmpinvi/tests'); test_mtmpinvi
 ```
 
-## What's New in 1.1.2
+## What's New in 1.1.3
+
+Version 1.1.3 adds an installable GNU Octave package. With only `mtmpinvl2` and `mclspl2` installed, a default call now uses `tmpinvl2` without requiring `'l2', true`.
 
 Version 1.1.2 republishes version 1.1.1 with the File Exchange metadata in the `.mltbx`: tags, a cover image and the Optimization Toolbox as a required product, which is needed only for a fit at α < 1; the code and the results are unchanged. The notes of versions 1.1.1, 1.1.0 and 1.0.0 follow.
 
@@ -940,7 +956,7 @@ Bolotov, I. (2025). CLSP: Linear Algebra Foundations of a Modular Two-Step Conve
 
 and the version of the package you used:
 
-mtmpinvi, version 1.1.2: Interactive Tabular Matrix Problems via Pseudoinverse Estimation [MATLAB package]. [https://github.com/econcz/mtmpinvi](https://github.com/econcz/mtmpinvi)
+mtmpinvi, version 1.1.3: Interactive Tabular Matrix Problems via Pseudoinverse Estimation [MATLAB and GNU Octave package]. [https://github.com/econcz/mtmpinvi](https://github.com/econcz/mtmpinvi)
 
 ```bibtex
 @article{bolotov2025clsp,
@@ -958,7 +974,7 @@ mtmpinvi, version 1.1.2: Interactive Tabular Matrix Problems via Pseudoinverse E
 @manual{mtmpinvi,
   title   = {{mtmpinvi}: Interactive Tabular Matrix Problems via Pseudoinverse
              Estimation},
-  note    = {MATLAB package version 1.1.2},
+  note    = {MATLAB and GNU Octave package version 1.1.3},
   url     = {https://github.com/econcz/mtmpinvi}
 }
 ```
