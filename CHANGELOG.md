@@ -3,6 +3,13 @@
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [1.1.4] – 2026-12-16
+
+### Fixed
+
+- Restore the cover image and nine File Exchange keywords in the MATLAB toolbox. The image, preview settings and keywords are now stored in `resources/`.
+- Distribute the MATLAB toolbox and the GNU Octave Ridge package together, each with a detached OpenPGP signature. The estimator and tests are unchanged from 1.1.3.
+
 ## [1.1.3] – 2026-12-14
 
 ### Fixed
