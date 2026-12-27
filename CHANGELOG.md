@@ -3,6 +3,12 @@
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [1.1.6] – 2026-12-28
+
+### Changed
+
+- A new cover image with a symbol and the name of the package: `resources/mtmpinvi.png` for the README, the `.mltbx` and File Exchange and `doc/mtmpinvi.png` (small) for GNU Octave. It replaces `resources/screenshot.png`, and `resources/extensions.json` names it for the Add-On Manager of MATLAB. The estimator and tests are unchanged from 1.1.4.
+
 ## [1.1.4] – 2026-12-16
 
 ### Fixed

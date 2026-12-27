@@ -2,6 +2,8 @@
 
 [![View mtmpinvi on File Exchange](https://www.mathworks.com/matlabcentral/images/matlab-file-exchange.svg)](https://www.mathworks.com/matlabcentral/fileexchange/185407-mtmpinvi)
 
+![mtmpinvi: a table from its totals, with your own steps before and after the fit](resources/mtmpinvi.png)
+
 **Interactive Tabular Matrix Problems via Pseudoinverse Estimation (TMPinvi)** provides an interactive wrapper for the `tmpinv` function of the [mtmpinv](https://github.com/econcz/mtmpinv "Tabular Matrix Problems via Pseudoinverse Estimation") package (every α, Optimization Toolbox) or, with `'l2'` (or `'alpha'` 1), of `tmpinvl2` of [mtmpinvl2](https://github.com/econcz/mtmpinvl2) (α = 1, no toolboxes), like Stata's `tmpinvi`, with options extending its functionality to pre- and post-estimation processing and streamlined incorporation of prior cell information.
 
 Tabular Matrix Problems via Pseudoinverse Estimation (TMPinv) is a two-step estimation method that reformulates structured table-based systems — such as allocation problems, transaction matrices and input–output tables — as structured least-squares problems.
@@ -10,7 +12,7 @@ Based on the [Convex Least Squares Programming (CLSP)](https://github.com/econcz
 
 Bounds on the cells (e.g. non-negativity, upper limits or fixed cells) are enforced exactly by CLSP; the totals and the known cell values are fitted in least squares (see [How TMPinvi Works](#how-tmpinvi-works) and [Limitations](#limitations)). All calculations use double precision.
 
-The method is described in Bolotov (2025), see [Bibliography](#bibliography). Version 1.1.4 follows [rtmpinvi 3.1.0](https://cran.r-project.org/package=rtmpinvi) and [pytmpinvi 5.1.0](https://github.com/econcz/pytmpinvi). Its MATLAB table and CLSP backends implement the corresponding rtmpinv/rclsp 3.1.0 and pytmpinv/pyclsp 5.1.0 updates. The GNU Octave package uses the L2 backend. See [MATLAB-specific differences](#matlab-specific-differences) and [CHANGELOG.md](CHANGELOG.md).
+The method is described in Bolotov (2025), see [Bibliography](#bibliography). Version 1.1.6 follows [rtmpinvi 3.1.0](https://cran.r-project.org/package=rtmpinvi) and [pytmpinvi 5.1.0](https://github.com/econcz/pytmpinvi). Its MATLAB table and CLSP backends implement the corresponding rtmpinv/rclsp 3.1.0 and pytmpinv/pyclsp 5.1.0 updates. The GNU Octave package uses the L2 backend. See [MATLAB-specific differences](#matlab-specific-differences) and [CHANGELOG.md](CHANGELOG.md).
 
 ## Contents
 
@@ -27,20 +29,20 @@ The method is described in Bolotov (2025), see [Bibliography](#bibliography). Ve
 - [Warnings and Troubleshooting](#warnings-and-troubleshooting)
 - [Limitations](#limitations)
 - [MATLAB-Specific Differences](#matlab-specific-differences)
-- [What's New in 1.1.4](#whats-new-in-114)
+- [What's New in 1.1.6](#whats-new-in-116)
 - [Citing](#citing)
 - [Acknowledgments](#acknowledgments) · [Bibliography](#bibliography) · [License](#license)
 
 ## Installation
 
-**MATLAB R2016b or later.** Install mtmpinvi from [File Exchange](https://www.mathworks.com/matlabcentral/fileexchange/185407-mtmpinvi) or open [mtmpinvi.mltbx](https://github.com/econcz/mtmpinvi/releases/download/v1.1.4/mtmpinvi.mltbx). The toolbox declares four dependencies, each at version 1.1.2 or later: `mclsp` and `mtmpinv` for the full backend, `mclspl2` and `mtmpinvl2` for Ridge. Only active Step 2 corrections at α < 1 require Optimization Toolbox. Use `'l2', true` for a toolbox-free Ridge fit.
+**MATLAB R2016b or later.** Install mtmpinvi from [File Exchange](https://www.mathworks.com/matlabcentral/fileexchange/185407-mtmpinvi) or open [mtmpinvi.mltbx](https://github.com/econcz/mtmpinvi/releases/download/v1.1.6/mtmpinvi.mltbx). The toolbox declares four dependencies, each at version 1.1.2 or later: `mclsp` and `mtmpinv` for the full backend, `mclspl2` and `mtmpinvl2` for Ridge. Only active Step 2 corrections at α < 1 require Optimization Toolbox. Use `'l2', true` for a toolbox-free Ridge fit.
 
 **GNU Octave 11 or later.** Install the two L2 packages and then mtmpinvi. Run `pkg load mtmpinvi` in each new session; it also loads the dependencies.
 
 ```octave
-pkg install "https://github.com/econcz/mclspl2/releases/download/v1.1.2/mclspl2-1.1.2.tar.gz"
-pkg install "https://github.com/econcz/mtmpinvl2/releases/download/v1.1.2/mtmpinvl2-1.1.2.tar.gz"
-pkg install "https://github.com/econcz/mtmpinvi/releases/download/v1.1.4/mtmpinvi-1.1.4.tar.gz"
+pkg install "https://github.com/econcz/mclspl2/releases/download/v1.1.4/mclspl2-1.1.4.tar.gz"
+pkg install "https://github.com/econcz/mtmpinvl2/releases/download/v1.1.4/mtmpinvl2-1.1.4.tar.gz"
+pkg install "https://github.com/econcz/mtmpinvi/releases/download/v1.1.6/mtmpinvi-1.1.6.tar.gz"
 pkg load mtmpinvi
 result = tmpinvi('b_row', [2 2], 'b_col', [2 2]);
 disp(result.x)  % a 2-by-2 matrix of ones
@@ -48,7 +50,7 @@ disp(result.x)  % a 2-by-2 matrix of ones
 
 The Octave package solves Ridge problems (α = 1). Omit `'alpha'` or specify `'alpha', 1`. An explicit request for another α gives an error.
 
-The [1.1.4 release](https://github.com/econcz/mtmpinvi/releases/tag/v1.1.4) includes a detached OpenPGP signature (`.asc`) for each download. The conda channel ilyabolotov also provides `matlab-mtmpinvi` with its dependencies (`conda install -c ilyabolotov matlab-mtmpinvi`).
+The [1.1.6 release](https://github.com/econcz/mtmpinvi/releases/tag/v1.1.6) includes a detached OpenPGP signature (`.asc`) for each download. The conda channel ilyabolotov also provides `matlab-mtmpinvi` with its dependencies (`conda install -c ilyabolotov matlab-mtmpinvi`).
 
 To use a copy of the source instead, add the folders to the path:
 
@@ -916,7 +918,7 @@ TMPinvi inherits the limitations of mtmpinv and mclsp (or mtmpinvl2 and mclspl2)
 
 ## MATLAB-Specific Differences
 
-mtmpinvi 1.1.4 follows rtmpinvi 3.1.0 and pytmpinvi 5.1.0. The differences are those of [mtmpinv](https://github.com/econcz/mtmpinv#matlab-specific-differences) (or [mtmpinvl2](https://github.com/econcz/mtmpinvl2#matlab-specific-differences)) and the following:
+mtmpinvi 1.1.6 follows rtmpinvi 3.1.0 and pytmpinvi 5.1.0. The differences are those of [mtmpinv](https://github.com/econcz/mtmpinv#matlab-specific-differences) (or [mtmpinvl2](https://github.com/econcz/mtmpinvl2#matlab-specific-differences)) and the following:
 
 - **Backends.** `'l2'` (or `'alpha'` 1) selects the toolbox-free backend `tmpinvl2`, which replaces the separate L2 command of Stata (`tmpinvi ..., l2`); the other values of `'alpha'` use `tmpinv` (Optimization Toolbox).
 - **Hooks.** MATLAB arrays are values: as in rtmpinvi, a matrix with the dimensions of `ival` returned by `preestimation` replaces `ival`, and dynamic bounds are computed by a function handle `ibounds(ival)` (or stored by `preestimation` in a handle object, Example 3); anonymous functions cannot assign variables, so hooks that collect results use a local function and a handle object such as a `containers.Map` (Examples 1, 4 and 6).
@@ -933,7 +935,9 @@ On 28 additional full-model table inputs fitted at both α = 0 and α = 0.5, all
 addpath('path/to/mtmpinvi/tests'); test_mtmpinvi
 ```
 
-## What's New in 1.1.4
+## What's New in 1.1.6
+
+Version 1.1.6 has a new cover image (`resources/mtmpinvi.png`, with a small copy for GNU Octave in `doc/mtmpinvi.png`). The estimation code is unchanged.
 
 Version 1.1.4 restores the cover image and nine File Exchange keywords. The same release now provides both the MATLAB toolbox and the GNU Octave package. The estimation code is unchanged.
 
@@ -960,7 +964,7 @@ Bolotov, I. (2025). CLSP: Linear Algebra Foundations of a Modular Two-Step Conve
 
 and the version of the package you used:
 
-mtmpinvi, version 1.1.4: Interactive Tabular Matrix Problems via Pseudoinverse Estimation [MATLAB and GNU Octave package]. [https://github.com/econcz/mtmpinvi](https://github.com/econcz/mtmpinvi)
+mtmpinvi, version 1.1.6: Interactive Tabular Matrix Problems via Pseudoinverse Estimation [MATLAB and GNU Octave package]. [https://github.com/econcz/mtmpinvi](https://github.com/econcz/mtmpinvi)
 
 ```bibtex
 @article{bolotov2025clsp,
@@ -978,7 +982,7 @@ mtmpinvi, version 1.1.4: Interactive Tabular Matrix Problems via Pseudoinverse E
 @manual{mtmpinvi,
   title   = {{mtmpinvi}: Interactive Tabular Matrix Problems via Pseudoinverse
              Estimation},
-  note    = {MATLAB and GNU Octave package version 1.1.4},
+  note    = {MATLAB and GNU Octave package version 1.1.6},
   url     = {https://github.com/econcz/mtmpinvi}
 }
 ```
